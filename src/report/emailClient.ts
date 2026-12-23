@@ -3,6 +3,12 @@ import type { EmailReportPayload } from './emailPayload';
 const RAW_API_BASE = import.meta.env.VITE_REPORT_API_URL;
 export const REPORT_API_BASE = typeof RAW_API_BASE === 'string' ? RAW_API_BASE.trim().replace(/\/+$/, '') : '';
 
+/**
+ * The optional email card is hidden by default in the shipped app. Turn it on
+ * only once a report API/provider is configured, with VITE_ENABLE_EMAIL_UI=1.
+ */
+export const EMAIL_UI_ENABLED = import.meta.env.VITE_ENABLE_EMAIL_UI === '1';
+
 function apiUrl(path: string): string {
   return `${REPORT_API_BASE}${path}`;
 }

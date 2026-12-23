@@ -3033,6 +3033,10 @@ html[dir='rtl'] .icon-directional {
   line-height: 1.5;
 }
 
+.review-section {
+  margin-top: clamp(32px, 5vw, 50px);
+}
+
 .review-list {
   display: flex;
   flex-direction: column;

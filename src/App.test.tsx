@@ -67,19 +67,13 @@ describe('App end-to-end state flow', () => {
     expect(document.title).toBe(getMessages('it').meta.resultsTitle);
     expect(window.location.hash).toBe('#/results');
 
-    // Optional email: field is present, service probe fails softly, send disabled, fallback available.
-    const emailInput = screen.getByLabelText('Indirizzo email (facoltativo)');
-    expect(emailInput).toBeEnabled();
-    await waitFor(() =>
-      expect(screen.getByText(/Invio email non configurato in questa versione/)).toBeInTheDocument(),
-    );
-    expect(screen.getByRole('button', { name: 'Invia il report' })).toBeDisabled();
-    expect(screen.getByText('Il report è sempre tuo')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Copia riepilogo/i })).toBeEnabled();
-
-    // Client-side validation still works when the service is available later.
-    fireEvent.change(emailInput, { target: { value: 'not-an-email' } });
-    expect(emailInput).toHaveValue('not-an-email');
+    // The optional email card is intentionally hidden in the shipped build.
+    expect(screen.queryByLabelText(/Indirizzo email/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Invia il report/i })).not.toBeInTheDocument();
+    const copyButton = screen.getByRole('button', { name: /Copia riepilogo/i });
+    expect(copyButton).toBeEnabled();
+    fireEvent.click(copyButton);
+    expect(await screen.findByText(getMessages('it').results.copyFailed)).toBeInTheDocument();
 
     // Review item expands lazily and reveals the explanation.
     const firstReviewSummary = screen.getAllByText('Quale figura completa la matrice?')[0]?.closest('summary');

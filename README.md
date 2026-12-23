@@ -1,6 +1,6 @@
 # IQ Test
 
-**Test di ragionamento originale, multi-lingua e installabile come PWA.** 30 domande su 4 famiglie cognitive, nessuna registrazione, scoring trasparente e riproducibile, report scaricabile in JSON / PNG / PDF con email facoltativa.
+**Test di ragionamento originale, multi-lingua e installabile come PWA.** 30 domande su 4 famiglie cognitive, nessuna registrazione, scoring trasparente e riproducibile, report scaricabile in JSON / PNG / PDF. Il modulo email opzionale è incluso nel codice ma è disattivato di default nella build pubblicata.
 
 [![Live demo](https://img.shields.io/badge/demo-haizz3241.github.io%2Fiq--test-F2542D?style=flat-square)](https://haizz3241.github.io/iq-test/)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-12151F?style=flat-square)](#pwa--installazione)
@@ -25,7 +25,7 @@
 - [Stack e struttura](#stack-e-struttura)
 - [Avvio rapido](#avvio-rapido)
 - [PWA e installazione](#pwa--installazione)
-- [Email facoltativa per il report](#email-facoltativa-per-il-report)
+- [Email (modulo opzionale, disattivato di default)](#email-modulo-opzionale-disattivato-di-default)
 - [Deploy](#deploy)
 - [Scoring e trasparenza](#scoring-e-trasparenza)
 - [Privacy e dati locali](#privacy-e-dati-locali)
@@ -49,7 +49,8 @@
   - PWA completa: `manifest.webmanifest` generato, service worker Workbox con precache, icone 192/512/maskable/apple-touch, screenshot per l'install prompt, `beforeinstallprompt` gestito, istruzioni rapide per iOS Safari, Android Chrome e desktop.
   - Report esportabile in **JSON**, **PNG** (card condivisibile 1200×1500) e **PDF** tramite stampa (foglio A4 dedicato).
   - Funziona **offline** dopo la prima visita (inclusi avvio del test, calcolo e download).
-- **Email facoltativa.** Campo email nel report. Se un provider è configurato (Resend o SMTP) invia il riepilogo localizzato; altrimenti — o se l'invio fallisce — mostra un fallback chiaro con copia negli appunti, JSON, PNG e PDF, senza crash.
+- **Download e copia riepilogo.** Nella schermata risultati: report **JSON**, immagine **PNG**, **stampa/PDF**, **Copia riepilogo** e **Installa l'app**, più il pulsante **Scarica** nell'header. Nessuna funzione “morta” a schermo.
+- **Modulo email incluso ma spento.** Il codice per inviare il report via Resend/SMTP (API + fallback) resta nel repository e nei test, ma la card email non viene montata nella build pubblicata: si riattiva solo con `VITE_ENABLE_EMAIL_UI=1` quando un’API è davvero configurata. Per ora l’app pubblicata non mostra campi email.
 - **Accessibilità e UX.** Focus visibile, modali con focus trap ed Escape, navigazione da tastiera con tasti `1–6` / `A–F`, testi alternativi generati per le figure, `prefers-reduced-motion`, layout responsive da 320 px in su.
 - **Qualità.** TypeScript strict (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`), Zod per la validazione dello storage e del payload email, ESLint senza warning, 90 test Vitest, build di produzione verificata, PWA verificata con Chrome DevTools Protocol.
 
@@ -110,7 +111,7 @@ npm run dev
 # http://localhost:5173
 ```
 
-Il server di sviluppo Vite monta anche `/api/report-status` e `/api/send-report` con gli stessi handler delle Vercel Functions. Senza variabili provider rispondono `emailConfigured: false` / `503`, quindi l'app mostra il fallback.
+Il server di sviluppo Vite monta anche `/api/report-status` e `/api/send-report` con gli stessi handler delle Vercel Functions. Senza variabili provider rispondono `emailConfigured: false` / `503`. La card email però non è visibile nella UI di default: serve anche `VITE_ENABLE_EMAIL_UI=1` (vedi sotto).
 
 Per provare la **build di produzione con PWA e service worker**:
 
@@ -147,7 +148,7 @@ La PWA è generata da `vite-plugin-pwa`:
 - **iOS / iPadOS (Safari o browser con menu Condividi):** il pannello mostra i passi *Condividi → Aggiungi alla schermata Home → Aggiungi*. Non esiste un prompt programmatico su iOS.
 - **Android (Chrome):** prompt nativo quando disponibile; in alternativa *menu ⋮ → Installa app / Aggiungi alla schermata Home*.
 - **Desktop Chrome / Edge:** icona di installazione nella barra dell'indirizzo oppure *menu → Installa IQ Test / App*; il pannello guida anche chi usa Firefox o Safari Mac.
-- **Offline:** dopo la prima visita il service worker serve l'app dalla cache; test, calcolo del risultato, revisione, JSON, PNG e PDF funzionano senza rete. L'email richiede rete e un provider configurato; offline mostra il fallback.
+- **Offline:** dopo la prima visita il service worker serve l'app dalla cache; test, calcolo del risultato, revisione, JSON, PNG e PDF funzionano senza rete. La card email è nascosta di default; se riattivata richiede rete e un provider configurato.
 
 Verifica fatta su build di produzione con Chrome headless (CDP):
 
@@ -160,20 +161,24 @@ ricaricamento offline → home + avvio test funzionanti
 flusso sintetico beforeinstallprompt → prompt chiamato 1 volta, banner "App installata"
 ```
 
-## Email facoltativa per il report
+## Email (modulo opzionale, disattivato di default)
 
-Il campo email nella schermata risultato è **opzionale**. Il client invia solo il riepilogo necessario (`schema`, `email`, `locale`, punteggi, intervallo, percentile, accuratezza per area); **non** invia il foglio risposte completo, il nome o altri identificatori.
+Nella build pubblicata su GitHub Pages **non compare alcuna card email**: la schermata risultati mostra solo download (JSON, PNG, PDF) e copia riepilogo. Il modulo di invio resta nel repository, testato, dietro il flag `VITE_ENABLE_EMAIL_UI=1`; si accende solo quando esiste davvero un’API con un provider.
 
-### Senza configurazione (default, GitHub Pages)
+Quando il flag è attivo, il client invia solo il riepilogo necessario (`schema`, `email`, `locale`, punteggi, intervallo, percentile, accuratezza per area); **non** invia il foglio risposte completo, il nome o altri identificatori.
+
+### Con il flag attivo ma senza configurazione
 
 `GET /api/report-status` non risponde JSON (404/HTML) oppure risponde `emailConfigured: false`. Dopo il probe (timeout 4 s) l'app:
 
 1. lascia visibile e modificabile il campo email;
 2. disabilita il pulsante **Invia il report**;
 3. mostra il messaggio "Invio email non configurato in questa versione…";
-4. evidenzia il fallback: **Copia riepilogo**, **Report JSON**, **Immagine PNG**, **Stampa / PDF** — sempre funzionanti, anche offline.
+4. evidenzia il fallback: **Copia riepilogo**, **Report JSON**, **Immagine PNG**, **Stampa / PDF**.
 
 Nessun crash, nessuna promise non gestita: ogni errore di rete/timeout/risposta non valida diventa `unavailable`.
+
+Su host statici GitHub Pages il probe viene saltato senza richieste di rete inutili (`isStaticPagesHost`).
 
 ### Con Resend
 
@@ -199,7 +204,7 @@ SMTP_PASS=password
 - `REPORT_API_ALLOWED_ORIGINS=https://haizz3241.github.io` abilita CORS per una API distribuita su un'origine diversa da GitHub Pages (separare con virgola più origini; `*` consentito).
 - `VITE_REPORT_API_URL=https://la-tua-api.vercel.app` dice al frontend statico dove si trova l'API (default: stessa origine).
 
-Copia `.env.example` in `.env` (ignorato da Git) e riavvia `npm run dev`. Per una prova locale senza provider puoi usare `EMAIL_DRY_RUN=1` insieme a credenziali finte (`RESEND_API_KEY=test`, `EMAIL_FROM=test@example.test`): il pulsante si abilita e l'invio risponde `dryRun: true`.
+Copia `.env.example` in `.env` (ignorato da Git), aggiungi `VITE_ENABLE_EMAIL_UI=1` e riavvia `npm run dev`. Per una prova locale senza provider puoi usare `EMAIL_DRY_RUN=1` insieme a credenziali finte (`RESEND_API_KEY=test`, `EMAIL_FROM=test@example.test`): il pulsante si abilita e l'invio risponde `dryRun: true`.
 
 ### API su Vercel
 
@@ -295,7 +300,8 @@ Eseguiti prima della pubblicazione (Node 26.15.0, npm 11.21.3, Windows 11, Chrom
 | Manifest (CDP) | `Page.getAppManifest` | nessun errore; `start_url` e `scope` `/iq-test/` |
 | Offline | build preview, modalità offline Chrome | home + inizio test ok senza rete |
 | Flusso UI | E2E Puppeteer su build/dev | 30/30 → stima 140, IC 126–157; download JSON (9,1 KB), PNG (≈191 KB), PDF 1 pagina; RTL arabo senza overflow |
-| Email senza provider | dev/preview `GET /api/report-status` | `{"ok":true,"emailConfigured":false,"provider":null}` + fallback UI attivo |
+| Email dry-run (modulo opzionale) | preview con `EMAIL_DRY_RUN=1` | stato `emailConfigured: true`, invio 200 `dryRun: true`, UI in stato successo (con `VITE_ENABLE_EMAIL_UI=1`) |
+| Email nella build pubblicata | live check | card assente di default; restano download JSON/PNG/PDF e copia riepilogo |
 
 Copertura dei test:
 
@@ -312,7 +318,7 @@ Copertura dei test:
 ## Limiti reali
 
 - **Non è un test clinico né standardizzato.** La stima IQ è un output di modello (EAP-3PL) con parametri di progetto, non norme empiriche. Non va usata per diagnosi, assunzioni, ammissioni o decisioni su persone.
-- **Email non configurata di default.** Su GitHub Pages (hosting statico) il pulsante email resta disabilitato con fallback; per inviare davvero serve un provider (Resend o SMTP) e un'API distribuita (Vercel o simile). Senza API key non parte nessuna email.
+- **Email disattivata di default.** La build pubblicata non mostra la card email: per riattivarla servono `VITE_ENABLE_EMAIL_UI=1`, un provider (Resend o SMTP) e un’API distribuita (Vercel o simile). Senza API key non parte nessuna email; il modulo resta coperto dai test e dal dry-run.
 - **Installazione iOS manuale.** iOS/iPadOS non espone `beforeinstallprompt`: l'installazione richiede *Condividi → Aggiungi alla schermata Home* (mostrato nel pannello). Su Firefox desktop l'installazione PWA non è supportata: si usa Chrome/Edge oppure il browser.
 - **Rate limit email in memoria.** Su Vercel ogni istanza ha il proprio contatore; per uso pubblico ad alto volume serve un rate limiter condiviso.
 - **Timer e storage sono lato client.** Un utente tecnico può modificare `localStorage` o l'orologio; adatto a self-assessment, non a esami proctored.

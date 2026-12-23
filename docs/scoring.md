@@ -210,7 +210,7 @@ Oltre ai test unitari, la verifica di rilascio include build di produzione, cont
 4. **Poche domande per area.** Le accuratezze per categoria (7–8 item) hanno incertezza molto elevata e sono indicatori descrittivi, non punteggi di abilità.
 5. **Effetti noti dei test cognitivi.** Familiarità con il formato, stanchezza, ansia da prestazione, lingua e cultura possono influenzare le risposte. La ricerca sui test di matrici documenta variazioni dei punteggi nel tempo e tra culture (Raven, 2000): nessun punteggio è eterno o universale.
 6. **Timer lato client.** Il limite di 25 minuti è gestito nel browser e può essere aggirato da chi modifica lo storage: è adeguato a un test di auto-valutazione, non a un esame ad alta posta.
-7. **Email opzionale.** Senza provider configurato il servizio non invia nulla e l'app mostra il fallback; su hosting puramente statico (GitHub Pages) l'API deve essere distribuita separatamente o su Vercel. Il rate limit in memoria è per istanza serverless.
+7. **Email opzionale, disattivata di default.** La card email non è montata nella build pubblicata (`VITE_ENABLE_EMAIL_UI=1` per mostrarla). Anche attivandola, senza provider configurato il servizio non invia nulla e l'app mostra il fallback; su hosting puramente statico (GitHub Pages) l'API deve essere distribuita separatamente o su Vercel. Il rate limit in memoria è per istanza serverless.
 8. **Traduzioni.** Le 9 lingue sono tradotte e verificate strutturalmente, ma non sono state validate da un panel di madrelingua professionisti né con studi di equivalenza psicometrica.
 
 ---
