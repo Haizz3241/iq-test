@@ -51,7 +51,7 @@
   - Funziona **offline** dopo la prima visita (inclusi avvio del test, calcolo e download).
 - **Email facoltativa.** Campo email nel report. Se un provider è configurato (Resend o SMTP) invia il riepilogo localizzato; altrimenti — o se l'invio fallisce — mostra un fallback chiaro con copia negli appunti, JSON, PNG e PDF, senza crash.
 - **Accessibilità e UX.** Focus visibile, modali con focus trap ed Escape, navigazione da tastiera con tasti `1–6` / `A–F`, testi alternativi generati per le figure, `prefers-reduced-motion`, layout responsive da 320 px in su.
-- **Qualità.** TypeScript strict (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`), Zod per la validazione dello storage e del payload email, ESLint senza warning, 89 test Vitest, build di produzione verificata, PWA verificata con Chrome DevTools Protocol.
+- **Qualità.** TypeScript strict (`noUncheckedIndexedAccess`, `verbatimModuleSyntax`), Zod per la validazione dello storage e del payload email, ESLint senza warning, 90 test Vitest, build di produzione verificata, PWA verificata con Chrome DevTools Protocol.
 
 ## Stack e struttura
 
@@ -131,7 +131,7 @@ npm run preview
 | `npm run preview` | Serve `dist/` su `http://localhost:4173/iq-test/` con API locale |
 | `npm run typecheck` | TypeScript strict, nessuna emissione |
 | `npm run lint` | ESLint su tutto il repo, `--max-warnings=0` |
-| `npm test` | Suite Vitest (89 test, 9 file) |
+| `npm test` | Suite Vitest (90 test, 9 file) |
 | `npm run test:watch` | Vitest in watch |
 | `npm run check` | `lint` → `typecheck` → `test` → `build` |
 | `npm run deploy` | Build + pubblicazione di `dist/` sul branch `gh-pages` |
@@ -289,7 +289,7 @@ Eseguiti prima della pubblicazione (Node 26.15.0, npm 11.21.3, Windows 11, Chrom
 |---|---|---|
 | Lint | `npm run lint` | 0 errori, 0 warning |
 | TypeScript strict | `npm run typecheck` | 0 errori |
-| Unit/integration test | `npm test` | **89/89** test, 9 file |
+| Unit/integration test | `npm test` | **90/90** test, 9 file |
 | Build produzione + PWA | `npm run build` | successo; precache 29 entry, `sw.js` + `workbox-*.js` generati |
 | PWA installability (CDP) | `Page.getInstallabilityErrors` | `[]` |
 | Manifest (CDP) | `Page.getAppManifest` | nessun errore; `start_url` e `scope` `/iq-test/` |

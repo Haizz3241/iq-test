@@ -189,7 +189,7 @@ La risposta corretta a questo item aumenta la densità a posteriori intorno a `�
 
 ## 6. Test automatici e riproducibilità
 
-`npm test` esegue 89 test (Vitest) che coprono, tra l'altro:
+`npm test` esegue 90 test (Vitest) che coprono, tra l'altro:
 
 - **Validità del bank:** 30 item, 8/8/7/7 per famiglia, 6 opzioni `a–f` per item, un solo `correctOptionId`, assenza di opzioni duplicate (firme delle figure o valori numerici), figure entro domini validi, celle matrice `9` con solo l'indice `8` mancante, risposte attese dei 30 item, coerenza rubrica → `b`, determinismo dell'ordine e uso del seed.
 - **Motore di scoring:** funzioni logistica/normale, 3PL con `a=1.35`, `c=1/6`, `P(b) = c + (1−c)/2`; 0 risposte; soglia 5 vs 6 risposte; tutte corrette; tutte errate; monotonicità; determinismo; vettori di riferimento; timeout con 10 risposte (5 corrette) e 20 omesse; equivalenza tra item omessi e item errati; dati invalidi; lista domande vuota.

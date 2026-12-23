@@ -24,11 +24,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export type EmailServiceStatus = 'ready' | 'unavailable';
 
 /**
+ * GitHub Pages is purely static: without an explicit API origin there is no
+ * `/api/report-status` endpoint, so probing would only log a noisy 404. Skip
+ * the probe and go straight to the local fallback in that case.
+ */
+export function isStaticPagesHost(hostname: string, apiBase: string = REPORT_API_BASE): boolean {
+  return apiBase.length === 0 && /\.github\.io$/i.test(hostname);
+}
+
+/**
  * Probe the optional report API. Any network failure, 404 (e.g. static GitHub
  * Pages hosting), timeout or non-JSON response resolves to "unavailable" so
  * the UI can show the copy/download fallback without throwing.
  */
 export async function checkEmailService(): Promise<EmailServiceStatus> {
+  if (typeof window !== 'undefined' && isStaticPagesHost(window.location.hostname)) {
+    return 'unavailable';
+  }
   try {
     const response = await fetchWithTimeout(
       apiUrl('/api/report-status'),

@@ -4,7 +4,7 @@ import { LOCALES, getMessages } from '../i18n';
 import type { AssessmentResult } from '../scoring/engine';
 import { scoreAttempt } from '../scoring/engine';
 import { buildAttemptFromSession, createSession, type StoredAttempt } from '../storage/persistence';
-import { checkEmailService, sendReportEmail } from './emailClient';
+import { checkEmailService, isStaticPagesHost, sendReportEmail } from './emailClient';
 import { buildEmailPayload } from './emailPayload';
 import {
   buildReportExport,
@@ -203,6 +203,13 @@ function fakeResponse(status: number, body: unknown, contentType = 'application/
 describe('optional report email client', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('skips the status probe on static GitHub Pages hosts unless an API origin is set', () => {
+    expect(isStaticPagesHost('haizz3241.github.io', '')).toBe(true);
+    expect(isStaticPagesHost('haizz3241.github.io', 'https://api.example.test')).toBe(false);
+    expect(isStaticPagesHost('iq-test.example.com', '')).toBe(false);
+    expect(isStaticPagesHost('localhost', '')).toBe(false);
   });
 
   it('probes the status endpoint and degrades gracefully', async () => {
