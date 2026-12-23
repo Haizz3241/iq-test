@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haizz3241.github.io/iq-test/sitemap.xml

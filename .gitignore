@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dev-dist/
+dist-ssr/
+*.local
+
+# Tests
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vercel / Wrangler
+.vercel/
+.wrangler/
+
+# Generated browser artifacts in the toolkit / tmp areas
+.tmp/
+playwright-report/
+test-results/
